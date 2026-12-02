@@ -11,10 +11,13 @@ def test_create_booking_returns_sent_data(client, booking_body, auth_token):
     assert response.status_code == 200, response.text
 
     data = response.json()
-    created = CreateBookingResponse.model_validate(data)
-    client.delete_booking(created.bookingid, token=auth_token)
-
-    assert created.booking.model_dump() == booking_body
+    booking_id = data["bookingid"]
+    try:
+        created = CreateBookingResponse.model_validate(data)
+        assert created.booking.model_dump() == booking_body
+    finally:
+        delete_response = client.delete_booking(booking_id, token=auth_token)
+        delete_response.raise_for_status()
 
 
 @pytest.mark.smoke
