@@ -160,14 +160,18 @@ def test_get_booking_with_unknown_id_returns_404(client):
     assert response.status_code == 404, response.text
 
 
-@pytest.mark.xfail(reason="BUG-6: returns 405 instead of 404", strict=True)
+@pytest.mark.xfail(reason="BUG-6: returns 405 instead of 404",
+                   strict=True,
+                   raises=AssertionError)
 def test_put_with_unknown_id_returns_404(client, auth_token, updated_body):
     booking_id = 0
     put_response = client.put_booking(booking_id, updated_body, token=auth_token)
     assert put_response.status_code == 404, put_response.text
 
 
-@pytest.mark.xfail(reason="BUG-6: returns 405 instead of 404", strict=True)
+@pytest.mark.xfail(reason="BUG-6: returns 405 instead of 404",
+                   strict=True,
+                   raises=AssertionError)
 def test_patch_with_unknown_id_returns_404(client, auth_token):
     booking_id = 0
     updated_firstname = {"firstname": "Ghost"}
@@ -175,7 +179,9 @@ def test_patch_with_unknown_id_returns_404(client, auth_token):
     assert patch_response.status_code == 404, patch_response.text
 
 
-@pytest.mark.xfail(reason="BUG-6: returns 405 instead of 404", strict=True)
+@pytest.mark.xfail(reason="BUG-6: returns 405 instead of 404",
+                   strict=True,
+                   raises=AssertionError)
 def test_delete_with_unknown_id_returns_404(client, auth_token):
     booking_id = 0
     delete_response = client.delete_booking(booking_id, token=auth_token)
@@ -188,7 +194,9 @@ def test_delete_with_unknown_id_returns_404(client, auth_token):
     "totalprice",
     "depositpaid",
     "bookingdates"])
-@pytest.mark.xfail(reason="BUG-2: returns 500 instead of 400", strict=True)
+@pytest.mark.xfail(reason="BUG-2: returns 500 instead of 400",
+                   strict=True,
+                   raises=AssertionError)
 def test_post_booking_with_missing_field(booking_body, missing_field, client):
     copy_booking_body = booking_body.copy()
     copy_booking_body.pop(missing_field)
