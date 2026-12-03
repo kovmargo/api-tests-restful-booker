@@ -198,21 +198,32 @@ def test_post_booking_with_missing_field(booking_body, missing_field, client):
     assert response.status_code == 400, response.text
 
 
-@pytest.mark.xfail(reason="BUG-5: accepts text in totalprice, saves null", strict=True)
-def test_post_booking_with_string_totalprice(booking_body, client):
+@pytest.mark.xfail(reason="BUG-5: accepts text in totalprice, saves null",
+                   strict=True,
+                   raises=AssertionError)
+def test_post_booking_with_string_totalprice(booking_body, client, auth_token):
     booking_body["totalprice"] = "test price"
 
     response = client.create_booking(booking_body)
+    if response.status_code == 200:
+        booking_id = response.json()["bookingid"]
+        delete_response = client.delete_booking(booking_id, token=auth_token)
+        delete_response.raise_for_status()
+
     assert response.status_code == 400, response.text
 
 
-@pytest.mark.xfail(reason="BUG-7: accepts checkout before checkin, saves booking", strict=True)
+@pytest.mark.xfail(reason="BUG-7: accepts checkout before checkin, saves booking",
+                   strict=True,
+                   raises=AssertionError)
 def test_post_booking_with_checkout_before_checkin_is_rejected(booking_body, client, auth_token):
     booking_body["bookingdates"]["checkin"] = "2026-03-05"
     booking_body["bookingdates"]["checkout"] = "2026-01-05"
 
     response = client.create_booking(booking_body)
     if response.status_code == 200:
-        client.delete_booking(response.json()["bookingid"], token=auth_token)
+        booking_id = response.json()["bookingid"]
+        delete_response = client.delete_booking(booking_id, token=auth_token)
+        delete_response.raise_for_status()
 
     assert response.status_code == 400, response.text
