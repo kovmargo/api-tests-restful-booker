@@ -111,13 +111,13 @@ def test_patch_with_bad_token_is_forbidden(created_booking, client, booking_body
     assert read_back.model_dump() == booking_body
 
 
-def test_delete_with_token_removes_booking(booking_body, client, auth_token, created_booking):
-    new_booking = created_booking
+def test_delete_with_token_removes_booking(client, auth_token, created_booking):
+    booking_id = created_booking
 
-    delete_response = client.delete_booking(new_booking, token=auth_token)
+    delete_response = client.delete_booking(booking_id, token=auth_token)
     assert delete_response.status_code == 201, delete_response.text
 
-    get_response = client.get_booking(new_booking)
+    get_response = client.get_booking(booking_id)
     assert get_response.status_code == 404, get_response.text
 
 
