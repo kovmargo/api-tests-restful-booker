@@ -85,19 +85,31 @@ def auth_token(client, credentials):
     return data["token"]
 
 
-@pytest.fixture()
+@pytest.fixture
 def created_booking(client, booking_body, auth_token):
-    created = client.create_booking(booking_body)
+    response = client.create_booking(booking_body)
+    assert response.status_code == 200, response.text
 
-    assert created.status_code == 200, created.text
-    created_data = created.json()
+    created_data = response.json()
     assert "bookingid" in created_data, created_data
-
     booking_id = created_data["bookingid"]
+
     yield booking_id
 
-    deleted = client.delete_booking(booking_id, auth_token)
-    assert deleted.status_code == 201, deleted.text
+    get_response = client.get_booking(booking_id)
+    status_code = get_response.status_code
+
+    if status_code == 200:
+        delete_response = client.delete_booking(
+            booking_id, token=auth_token
+        )
+        assert delete_response.status_code == 201, delete_response.text
+    elif status_code == 404:
+        pass
+    else:
+        pytest.fail(
+            f"Cleanup failed: {status_code}, {get_response.text}"
+        )
 
 
 @pytest.fixture(scope="session")
