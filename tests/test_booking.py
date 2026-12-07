@@ -197,11 +197,16 @@ def test_delete_with_unknown_id_returns_404(client, auth_token):
 @pytest.mark.xfail(reason="BUG-2: returns 500 instead of 400",
                    strict=True,
                    raises=AssertionError)
-def test_post_booking_with_missing_field(booking_body, missing_field, client):
+def test_post_booking_with_missing_field(booking_body, missing_field, client, auth_token):
     copy_booking_body = booking_body.copy()
     copy_booking_body.pop(missing_field)
 
     response = client.create_booking(copy_booking_body)
+
+    if response.status_code == 200:
+        booking_id = response.json()["bookingid"]
+        delete_response = client.delete_booking(booking_id, token=auth_token)
+        delete_response.raise_for_status()
 
     assert response.status_code == 400, response.text
 
