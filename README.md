@@ -19,7 +19,8 @@ API test framework for [Restful-Booker](https://restful-booker.herokuapp.com), a
 ## What is tested
 
 - `POST /auth`: valid credentials return a token; an empty or incorrect username or password is rejected with a
-  `"Bad credentials"` message and no token
+  `"Bad credentials"` message and no token; expects `401` for invalid credentials (known issue, marked as
+  `xfail`)
 - `GET /booking`, `GET /booking/{id}`: checks that the booking list is returned, validates the schema and data of a
   created booking, and checks for 404 when the id is unknown
 - `POST /booking`: checks the response schema and verifies that the returned data matches the request; expects 400 for
@@ -34,7 +35,7 @@ API test framework for [Restful-Booker](https://restful-booker.herokuapp.com), a
 A normal run looks like this:
 
 ```
-24 passed, 10 xfailed
+24 passed, 14 xfailed
 ```
 
 `xfailed` tests check the **correct** behaviour and fail on purpose, because the API has a bug. `strict=True` means that

@@ -1,11 +1,12 @@
 # Bugs found in Restful-Booker
 
-## BUG-1: POST /auth with wrong password returns 200
+## BUG-1: POST /auth with invalid credentials returns 200
 
-Steps: POST /auth {"username": "admin", "password": "wrong"}
+Steps: POST /auth with invalid credentials (tried: empty username, empty password, wrong password, wrong username)
 Expected: 401 Unauthorized
-Actual: 200 OK, body {"reason": "Bad credentials"}
-Test: test_auth_with_invalid_credentials_is_rejected
+Actual: 200 OK, body {"reason": "Bad credentials"}, no token
+Note: HTTP 401 is a proposed API design improvement, not an explicitly documented requirement.
+Test: test_auth_with_invalid_credentials_returns_401
 
 ## BUG-2: POST /booking without one required field returns 500
 
@@ -29,7 +30,6 @@ Expected: 200 OK or 204 No Content
 Actual: 201 Created (booking is really deleted, GET returns 404)
 Test: test_delete_with_token_removes_booking
 
-
 ## BUG-5: POST /booking with text in totalprice returns 200 and saves null
 
 Steps: POST /booking with a valid body, but "totalprice": "test price"
@@ -37,6 +37,12 @@ Expected: 400 Bad Request (totalprice must be a number)
 Actual: 200 OK, booking is created with "totalprice": null (the price is silently lost)
 Test: test_post_booking_with_string_totalprice
 
+## BUG-6: PUT/PATCH/DELETE /booking/{id} with unknown id returns 405
+
+Steps: PUT/PATCH/DELETE /booking/0 with a valid token (and a valid body for PUT/PATCH)
+Expected: 404 Not Found (booking does not exist)
+Actual: 405 Method Not Allowed (but PUT/PATCH/DELETE work for existing ids, so the method IS allowed)
+Test: test_put_with_unknown_id_returns_404, test_patch_with_unknown_id_returns_404, test_delete_with_unknown_id_returns_404
 
 ## BUG-7: POST /booking with checkout before checkin returns 200 and saves the booking
 
