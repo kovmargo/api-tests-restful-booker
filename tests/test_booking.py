@@ -51,16 +51,30 @@ def test_create_booking_can_be_read_back(created_booking, booking_body, client):
     assert read_back.model_dump() == booking_body
 
 
+@pytest.mark.xfail(reason="BUG-1: returns 200 instead of 401",
+                   strict=True,
+                   raises=AssertionError
+                   )
 @pytest.mark.parametrize("field, value", [
     ("username", ""),
     ("password", ""),
     ("password", "password777"),
     ("username", "min")])
-def test_auth_with_invalid_credentials_is_rejected(field, value, credentials, client):
+def test_auth_with_invalid_credentials_returns_401(field, value, credentials, client):
     bad_credentials = credentials | {field: value}
     response = client.auth(bad_credentials)
 
-    assert response.status_code == 200, response.text
+    assert response.status_code == 401, response.text
+
+
+@pytest.mark.parametrize("field, value", [
+    ("username", ""),
+    ("password", ""),
+    ("password", "password777"),
+    ("username", "min")])
+def test_auth_with_invalid_credentials_returns_error_without_token(field, value, credentials, client):
+    bad_credentials = credentials | {field: value}
+    response = client.auth(bad_credentials)
 
     data = response.json()
     assert "token" not in data, data
