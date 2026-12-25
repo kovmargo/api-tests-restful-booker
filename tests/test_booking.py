@@ -125,11 +125,21 @@ def test_patch_with_bad_token_is_forbidden(created_booking, client, booking_body
     assert read_back.model_dump() == booking_body
 
 
+@pytest.mark.xfail(reason="BUG-4: returns 201 instead of 200",
+                   strict=True,
+                   raises=AssertionError)
+def test_delete_with_token_returns_200(client, auth_token, created_booking):
+    booking_id = created_booking
+
+    delete_response = client.delete_booking(booking_id, token=auth_token)
+    assert delete_response.status_code == 200, delete_response.text
+
+
 def test_delete_with_token_removes_booking(client, auth_token, created_booking):
     booking_id = created_booking
 
     delete_response = client.delete_booking(booking_id, token=auth_token)
-    assert delete_response.status_code == 201, delete_response.text
+    assert delete_response.status_code < 400, delete_response.text
 
     get_response = client.get_booking(booking_id)
     assert get_response.status_code == 404, get_response.text
@@ -150,13 +160,40 @@ def test_delete_with_bad_token_is_forbidden(created_booking, client, bad_token, 
     assert read_back.model_dump() == booking_body
 
 
-@pytest.mark.parametrize("bad_token", ["sdfdfsdf123578sdffsd", None, "", "null"],
-                         ids=["random", "none", "empty", "null"])
-def test_put_with_bad_token_is_forbidden(created_booking, updated_body, client, booking_body, bad_token):
+@pytest.mark.parametrize(
+    "bad_token, expected_status",
+    [
+        pytest.param("sdfdfsdf123578sdffsd", 403, id="random"),
+        pytest.param(
+            None,
+            401,
+            id="none",
+            marks=pytest.mark.xfail(
+                reason="BUG-3: returns 403 instead of 401",
+                strict=True,
+                raises=AssertionError
+            )
+        ),
+        pytest.param("", 403, id="empty"),
+        pytest.param("null", 403, id="null")
+    ]
+)
+def test_put_with_bad_token_returns_expected_status(
+        created_booking, updated_body, client, bad_token, expected_status
+):
     booking_id = created_booking
 
     put_response = client.put_booking(booking_id, updated_body, token=bad_token)
-    assert put_response.status_code == 403, put_response.text
+    assert put_response.status_code == expected_status, put_response.text
+
+
+@pytest.mark.parametrize("bad_token", ["sdfdfsdf123578sdffsd", None, "", "null"],
+                         ids=["random", "none", "empty", "null"])
+def test_put_with_bad_token_keeps_booking_unchanged(created_booking, updated_body, client, booking_body, bad_token):
+    booking_id = created_booking
+
+    put_response = client.put_booking(booking_id, updated_body, token=bad_token)
+    assert put_response.status_code != 200, put_response.text
 
     get_response = client.get_booking(booking_id)
     assert get_response.status_code == 200, get_response.text
