@@ -27,7 +27,8 @@ API test framework for [Restful-Booker](https://restful-booker.herokuapp.com), a
   missing required fields, a string in `totalprice`, and checkout before checkin (known issues, marked as `xfail`)
 - `PUT`, `PATCH`, `DELETE /booking/{id}`:
     - with a valid token: full update, partial update, delete
-    - with a missing or invalid token (random, empty, `"null"`) → 403, and the booking stays unchanged
+    - with an invalid token (random, empty, `"null"`) → 403, and the booking stays unchanged
+    - without a token → the booking stays unchanged; `PUT` expects `401` (known issue, marked as `xfail`)
     - with an unknown id → expects 404 (marked as `xfail`)
 
 ## Bugs found
@@ -35,7 +36,7 @@ API test framework for [Restful-Booker](https://restful-booker.herokuapp.com), a
 A normal run looks like this:
 
 ```
-24 passed, 14 xfailed
+27 passed, 15 xfailed
 ```
 
 `xfailed` tests check the **correct** behaviour and fail on purpose, because the API has a bug. `strict=True` means that

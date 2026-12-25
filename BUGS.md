@@ -21,7 +21,8 @@ Test: test_post_booking_with_missing_field
 Steps: PUT /booking/{id} with a valid body and no Cookie / Authorization header
 Expected: 401 Unauthorized (client is not authenticated)
 Actual: 403 Forbidden (data is not changed, which is correct)
-Test: test_put_with_bad_token_is_forbidden[none]
+Note: HTTP 401 is a proposed API design improvement, not an explicitly documented requirement.
+Test: test_put_with_bad_token_returns_expected_status[none]
 
 ## BUG-4: DELETE /booking/{id} returns 201
 
