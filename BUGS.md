@@ -27,9 +27,10 @@ Test: test_put_with_bad_token_returns_expected_status[none]
 ## BUG-4: DELETE /booking/{id} returns 201
 
 Steps: DELETE /booking/{id} with a valid token
-Expected: 200 OK or 204 No Content
+Expected: 200 OK
 Actual: 201 Created (booking is really deleted, GET returns 404)
-Test: test_delete_with_token_removes_booking
+Note: HTTP 200 is a proposed API design improvement, not an explicitly documented requirement.
+Test: test_delete_with_token_returns_200
 
 ## BUG-5: POST /booking with text in totalprice returns 200 and saves null
 
