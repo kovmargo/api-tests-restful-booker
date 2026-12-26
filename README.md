@@ -28,7 +28,7 @@ API test framework for [Restful-Booker](https://restful-booker.herokuapp.com), a
 - `PUT`, `PATCH`, `DELETE /booking/{id}`:
     - with a valid token: full update, partial update, delete; `DELETE` expects `200` (known issue, marked as `xfail`)
     - with an invalid token (random, empty, `"null"`) → 403, and the booking stays unchanged
-    - without a token → the booking stays unchanged; `PUT` expects `401` (known issue, marked as `xfail`)
+    - without a token → the booking stays unchanged; expects `401` (known issue, marked as `xfail`)
     - with an unknown id → expects 404 (marked as `xfail`)
 
 ## Bugs found
@@ -36,7 +36,7 @@ API test framework for [Restful-Booker](https://restful-booker.herokuapp.com), a
 A normal run looks like this:
 
 ```
-27 passed, 16 xfailed
+33 passed, 18 xfailed
 ```
 
 `xfailed` tests check the **correct** behaviour and fail on purpose, because the API has a bug. `strict=True` means that

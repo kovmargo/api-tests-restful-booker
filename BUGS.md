@@ -16,13 +16,14 @@ Expected: 400 Bad Request with a message about the missing field
 Actual: 500, body "Internal Server Error" (same for all 5 fields)
 Test: test_post_booking_with_missing_field
 
-## BUG-3: PUT /booking/{id} without token returns 403
+## BUG-3: PUT, PATCH, DELETE /booking/{id} without token return 403
 
-Steps: PUT /booking/{id} with a valid body and no Cookie / Authorization header
+Steps: PUT, PATCH or DELETE /booking/{id} with no Cookie / Authorization header
 Expected: 401 Unauthorized (client is not authenticated)
 Actual: 403 Forbidden (data is not changed, which is correct)
 Note: HTTP 401 is a proposed API design improvement, not an explicitly documented requirement.
-Test: test_put_with_bad_token_returns_expected_status[none]
+Test: test_put_with_bad_token_returns_expected_status[none], test_patch_with_bad_token_returns_expected_status[none],
+test_delete_with_bad_token_returns_expected_status[none]
 
 ## BUG-4: DELETE /booking/{id} returns 201
 
@@ -44,7 +45,8 @@ Test: test_post_booking_with_string_totalprice
 Steps: PUT/PATCH/DELETE /booking/0 with a valid token (and a valid body for PUT/PATCH)
 Expected: 404 Not Found (booking does not exist)
 Actual: 405 Method Not Allowed (but PUT/PATCH/DELETE work for existing ids, so the method IS allowed)
-Test: test_put_with_unknown_id_returns_404, test_patch_with_unknown_id_returns_404, test_delete_with_unknown_id_returns_404
+Test: test_put_with_unknown_id_returns_404, test_patch_with_unknown_id_returns_404,
+test_delete_with_unknown_id_returns_404
 
 ## BUG-7: POST /booking with checkout before checkin returns 200 and saves the booking
 
