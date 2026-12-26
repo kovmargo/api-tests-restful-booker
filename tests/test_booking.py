@@ -142,7 +142,7 @@ def test_patch_with_bad_token_keeps_booking_unchanged(created_booking, client, b
 
     updated_firstname = {"firstname": fake.first_name() + "Updated"}
     patch_response = client.patch_booking(booking_id, updated_firstname, token=bad_token)
-    assert patch_response.status_code != 200, patch_response.text
+    assert 400 <= patch_response.status_code < 500, patch_response.text
 
     get_after = client.get_booking(booking_id)
     assert get_after.status_code == 200, get_after.text
@@ -165,7 +165,7 @@ def test_delete_with_token_removes_booking(client, auth_token, created_booking):
     booking_id = created_booking
 
     delete_response = client.delete_booking(booking_id, token=auth_token)
-    assert delete_response.status_code < 400, delete_response.text
+    assert 200 <= delete_response.status_code < 300, delete_response.text
 
     get_response = client.get_booking(booking_id)
     assert get_response.status_code == 404, get_response.text
@@ -202,7 +202,7 @@ def test_delete_with_bad_token_keeps_booking(created_booking, client, booking_bo
     booking_id = created_booking
 
     delete_response = client.delete_booking(booking_id, token=bad_token)
-    assert delete_response.status_code >= 400, delete_response.text
+    assert 400 <= delete_response.status_code < 500, delete_response.text
 
     get_response = client.get_booking(booking_id)
     assert get_response.status_code == 200, get_response.text
@@ -244,7 +244,7 @@ def test_put_with_bad_token_keeps_booking_unchanged(created_booking, updated_bod
     booking_id = created_booking
 
     put_response = client.put_booking(booking_id, updated_body, token=bad_token)
-    assert put_response.status_code != 200, put_response.text
+    assert 400 <= put_response.status_code < 500, put_response.text
 
     get_response = client.get_booking(booking_id)
     assert get_response.status_code == 200, get_response.text
