@@ -109,14 +109,40 @@ def test_patch_with_token_changes_only_one_field(created_booking, client, auth_t
     assert get_after.json() == expected
 
 
-@pytest.mark.parametrize("bad_token", ["werewr342gfd", None, "", "null"],
-                         ids=["random", "none", "empty", "null"])
-def test_patch_with_bad_token_is_forbidden(created_booking, client, booking_body, bad_token):
+@pytest.mark.parametrize(
+    "bad_token, expected_status",
+    [
+        pytest.param("werewr342gfd", 403, id="random"),
+        pytest.param(
+            None,
+            401,
+            id="none",
+            marks=pytest.mark.xfail(
+                reason="BUG-3: returns 403 instead of 401",
+                strict=True,
+                raises=AssertionError
+            )
+        ),
+        pytest.param("", 403, id="empty"),
+        pytest.param("null", 403, id="null")
+    ]
+)
+def test_patch_with_bad_token_returns_expected_status(created_booking, client, bad_token, expected_status):
     booking_id = created_booking
 
     updated_firstname = {"firstname": fake.first_name() + "Updated"}
     patch_response = client.patch_booking(booking_id, updated_firstname, token=bad_token)
-    assert patch_response.status_code == 403, patch_response.text
+    assert patch_response.status_code == expected_status, patch_response.text
+
+
+@pytest.mark.parametrize("bad_token", ["werewr342gfd", None, "", "null"],
+                         ids=["random", "none", "empty", "null"])
+def test_patch_with_bad_token_keeps_booking_unchanged(created_booking, client, booking_body, bad_token):
+    booking_id = created_booking
+
+    updated_firstname = {"firstname": fake.first_name() + "Updated"}
+    patch_response = client.patch_booking(booking_id, updated_firstname, token=bad_token)
+    assert patch_response.status_code != 200, patch_response.text
 
     get_after = client.get_booking(booking_id)
     assert get_after.status_code == 200, get_after.text
@@ -145,13 +171,38 @@ def test_delete_with_token_removes_booking(client, auth_token, created_booking):
     assert get_response.status_code == 404, get_response.text
 
 
-@pytest.mark.parametrize("bad_token", ["werewr342gfd", None, "", "null"],
-                         ids=["random", "none", "empty", "null"])
-def test_delete_with_bad_token_is_forbidden(created_booking, client, bad_token, booking_body):
+@pytest.mark.parametrize(
+    "bad_token, expected_status",
+    [
+        pytest.param("werewr342gfd", 403, id="random"),
+        pytest.param(
+            None,
+            401,
+            id="none",
+            marks=pytest.mark.xfail(
+                reason="BUG-3: returns 403 instead of 401",
+                strict=True,
+                raises=AssertionError
+            )
+        ),
+        pytest.param("", 403, id="empty"),
+        pytest.param("null", 403, id="null")
+    ]
+)
+def test_delete_with_bad_token_returns_expected_status(created_booking, client, bad_token, expected_status):
     booking_id = created_booking
 
     delete_response = client.delete_booking(booking_id, token=bad_token)
-    assert delete_response.status_code == 403, delete_response.text
+    assert delete_response.status_code == expected_status, delete_response.text
+
+
+@pytest.mark.parametrize("bad_token", ["werewr342gfd", None, "", "null"],
+                         ids=["random", "none", "empty", "null"])
+def test_delete_with_bad_token_keeps_booking(created_booking, client, booking_body, bad_token):
+    booking_id = created_booking
+
+    delete_response = client.delete_booking(booking_id, token=bad_token)
+    assert delete_response.status_code >= 400, delete_response.text
 
     get_response = client.get_booking(booking_id)
     assert get_response.status_code == 200, get_response.text
