@@ -2,7 +2,7 @@ import requests
 from requests import Response
 
 
-class BookingClient():
+class BookingClient:
 
     def __init__(self, base_url: str, headers: dict, timeout: int) -> None:
         self.base_url = base_url
