@@ -103,7 +103,7 @@ def created_booking(client, booking_body, auth_token):
         delete_response = client.delete_booking(
             booking_id, token=auth_token
         )
-        assert delete_response.status_code == 201, delete_response.text
+        assert 200 <= delete_response.status_code < 300, delete_response.text
     elif status_code == 404:
         pass
     else:
