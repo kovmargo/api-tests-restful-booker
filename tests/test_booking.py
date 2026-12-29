@@ -297,7 +297,7 @@ def test_delete_with_unknown_id_returns_404(client, auth_token):
 @pytest.mark.xfail(reason="BUG-2: returns 500 instead of 400",
                    strict=True,
                    raises=AssertionError)
-def test_post_booking_with_missing_field(booking_body, missing_field, client, auth_token):
+def test_post_booking_with_missing_field_is_rejected(booking_body, missing_field, client, auth_token):
     copy_booking_body = booking_body.copy()
     copy_booking_body.pop(missing_field)
 
@@ -314,7 +314,7 @@ def test_post_booking_with_missing_field(booking_body, missing_field, client, au
 @pytest.mark.xfail(reason="BUG-5: accepts text in totalprice, saves null",
                    strict=True,
                    raises=AssertionError)
-def test_post_booking_with_string_totalprice(booking_body, client, auth_token):
+def test_post_booking_with_string_totalprice_is_rejected(booking_body, client, auth_token):
     booking_body["totalprice"] = "test price"
 
     response = client.create_booking(booking_body)

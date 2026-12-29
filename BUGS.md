@@ -14,7 +14,7 @@ Steps: POST /booking with a valid body, but remove ONE required field (tried eac
 depositpaid, bookingdates)
 Expected: 400 Bad Request with a message about the missing field
 Actual: 500, body "Internal Server Error" (same for all 5 fields)
-Test: test_post_booking_with_missing_field
+Test: test_post_booking_with_missing_field_is_rejected
 
 ## BUG-3: PUT, PATCH, DELETE /booking/{id} without token return 403
 
@@ -38,7 +38,7 @@ Test: test_delete_with_token_returns_200
 Steps: POST /booking with a valid body, but "totalprice": "test price"
 Expected: 400 Bad Request (totalprice must be a number)
 Actual: 200 OK, booking is created with "totalprice": null (the price is silently lost)
-Test: test_post_booking_with_string_totalprice
+Test: test_post_booking_with_string_totalprice_is_rejected
 
 ## BUG-6: PUT/PATCH/DELETE /booking/{id} with unknown id returns 405
 
@@ -53,4 +53,4 @@ test_delete_with_unknown_id_returns_404
 Steps: POST /booking with a valid body, but "checkin": "2026-03-05" and "checkout": "2026-01-05"
 Expected: 400 Bad Request (checkout must be after checkin)
 Actual: 200 OK, booking is created with the impossible dates (negative length of stay)
-Test: test_post_booking_with_checkout_before_checkin_is_rejected
+Test: 	test_post_booking_with_checkout_before_checkin_is_rejected
